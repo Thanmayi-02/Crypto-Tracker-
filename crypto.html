@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Price Tracker - Live</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <h1>₿ Crypto Tracker</h1>
+            <div class="live-indicator">
+                <span class="pulse-dot"></span>
+                <span>Live</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <select class="currency-selector" id="currencySelector">
+                <option value="usd">USD</option>
+                <option value="eur">EUR</option>
+                <option value="inr">INR</option>
+            </select>
+            <button class="btn-refresh" id="refreshBtn">🔄</button>
+        </div>
+    </header>
+
+    <!-- Market Summary -->
+    <section class="market-summary">
+        <div class="summary-card">
+            <span class="summary-label">Market Cap</span>
+            <span class="summary-value" id="totalMarketCap">$0</span>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">24h Volume</span>
+            <span class="summary-value" id="totalVolume">$0</span>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">BTC Dominance</span>
+            <span class="summary-value" id="btcDominance">0%</span>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">Active Cryptos</span>
+            <span class="summary-value" id="activeCryptos">0</span>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Left Panel -->
+        <aside class="left-panel">
+            <!-- Search -->
+            <section class="search-section">
+                <input type="text" id="searchInput" placeholder="Search crypto (e.g., Bitcoin, ETH)..." class="search-input">
+                <div class="search-results" id="searchResults"></div>
+            </section>
+
+            <!-- Watchlist -->
+            <section class="watchlist-section">
+                <div class="section-header">
+                    <h3>⭐ Watchlist</h3>
+                    <span class="count" id="watchlistCount">0</span>
+                </div>
+                <div class="watchlist-list" id="watchlistList">
+                    <p class="empty-state">Add coins to your watchlist</p>
+                </div>
+            </section>
+
+            <!-- Top Movers -->
+            <section class="movers-section">
+                <div class="tabs">
+                    <button class="tab active" data-tab="gainers">Top Gainers</button>
+                    <button class="tab" data-tab="losers">Top Losers</button>
+                </div>
+                <div class="movers-list" id="moversList"></div>
+            </section>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Crypto Table -->
+            <section class="crypto-table-section">
+                <h3>💰 Top Cryptocurrencies</h3>
+                <div class="table-container">
+                    <table class="crypto-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Coin</th>
+                                <th>Price</th>
+                                <th>24h Change</th>
+                                <th>Market Cap</th>
+                                <th>Volume</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cryptoTableBody">
+                            <tr><td colspan="7" class="loading-row">Loading cryptocurrencies...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Coin Details -->
+            <section class="coin-details hidden" id="coinDetails">
+                <div class="coin-header">
+                    <div class="coin-info">
+                        <img id="coinImage" src="" alt="" class="coin-image">
+                        <div>
+                            <h2 id="coinName">Select a coin</h2>
+                            <span id="coinSymbol" class="coin-symbol-badge">---</span>
+                        </div>
+                    </div>
+                    <button class="btn-watchlist" id="addToWatchlist">+ Add to Watchlist</button>
+                </div>
+
+                <div class="coin-price-section">
+                    <div class="current-price" id="currentPrice">$0.00</div>
+                    <div class="price-change" id="priceChange">
+                        <span class="change-value">$0.00</span>
+                        <span class="change-percent">(0.00%)</span>
+                    </div>
+                </div>
+
+                <div class="coin-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">24h High</span>
+                        <span class="stat-value" id="high24h">---</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">24h Low</span>
+                        <span class="stat-value" id="low24h">---</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Market Cap</span>
+                        <span class="stat-value" id="marketCap">---</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Volume</span>
+                        <span class="stat-value" id="volume">---</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Circulating Supply</span>
+                        <span class="stat-value" id="circulatingSupply">---</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">All Time High</span>
+                        <span class="stat-value" id="ath">---</span>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-section">
+                    <div class="chart-controls">
+                        <button class="chart-btn active" data-period="1">1H</button>
+                        <button class="chart-btn" data-period="24">24H</button>
+                        <button class="chart-btn" data-period="7">7D</button>
+                        <button class="chart-btn" data-period="30">30D</button>
+                    </div>
+                    <canvas id="cryptoChart"></canvas>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
